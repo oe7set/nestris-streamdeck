@@ -1,0 +1,33 @@
+{
+	"name": "nestris-streamdeck",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"license": "Apache-2.0",
+	"scripts": {
+		"build": "rollup -c",
+		"watch": "rollup -c -w --watch.onEnd=\"streamdeck restart at.retroverse.nestrisltm\"",
+		"typecheck": "tsc --noEmit",
+		"test": "rollup -c && vitest run",
+		"validate": "streamdeck validate at.retroverse.nestrisltm.sdPlugin",
+		"pack": "rollup -c && streamdeck pack at.retroverse.nestrisltm.sdPlugin --output dist --force"
+	},
+	"dependencies": {
+		"@elgato/streamdeck": "^1.4.1"
+	},
+	"devDependencies": {
+		"@elgato/cli": "^1.5.1",
+		"@rollup/plugin-commonjs": "^28.0.0",
+		"@rollup/plugin-node-resolve": "^15.2.2",
+		"@rollup/plugin-terser": "^0.4.4",
+		"@rollup/plugin-typescript": "^12.1.0",
+		"@tsconfig/node20": "^20.1.2",
+		"@types/node": "^20.15.0",
+		"@types/ws": "^8.5.0",
+		"rollup": "^4.0.2",
+		"tslib": "^2.6.2",
+		"typescript": "^5.2.2",
+		"vitest": "^3.0.0",
+		"ws": "^8.18.0"
+	}
+}

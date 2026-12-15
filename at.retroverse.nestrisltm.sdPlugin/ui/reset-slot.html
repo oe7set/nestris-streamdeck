@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <title>Slot zurücksetzen</title>
+    <meta charset="utf-8" />
+    <script src="sdpi-components.js"></script>
+</head>
+
+<body>
+    <sdpi-item label="Spieler">
+        <sdpi-select setting="target" datasource="slots" placeholder="Bitte wählen" loading="Lade …" show-refresh="true"></sdpi-select>
+    </sdpi-item>
+    <sdpi-item label="Bedienung">
+        <span style="font-size: 12px; color: #aaa;">Der Spieler spielt in dieser Runde neu. Zum Bestätigen innerhalb von 3 s noch einmal drücken.</span>
+    </sdpi-item>
+    <hr style="border: 0; border-top: 1px solid #444; margin: 12px 0;" />
+    <sdpi-item label="NestrisLTM">
+        <sdpi-textfield setting="host" global placeholder="http://127.0.0.1:7990"></sdpi-textfield>
+    </sdpi-item>
+    <sdpi-item label="Token">
+        <sdpi-password setting="token" global></sdpi-password>
+    </sdpi-item>
+    <sdpi-item>
+        <span style="font-size: 12px; color: #aaa;">Adresse und Token gelten für alle NestrisLTM-Tasten. Token: NestrisLTM → Einstellungen → API-Tokens, Bereich „control“. Danach die Liste oben mit ⟳ neu laden.</span>
+    </sdpi-item>
+</body>
+
+</html>

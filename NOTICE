@@ -1,0 +1,12 @@
+NestrisLTM Stream Deck plugin
+Copyright 2026 Erwin Spitaler (OE7SET)
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Third-party material:
+
+- sdpi-components 4.0.1 (https://sdpi-components.dev), MIT License,
+  at.retroverse.nestrisltm.sdPlugin/ui/sdpi-components.js
+  (license next to it: sdpi-components.LICENSE.md). Includes Lit,
+  Copyright 2019 Google LLC, BSD-3-Clause.
+- @elgato/streamdeck, MIT License, bundled into bin/plugin.js.

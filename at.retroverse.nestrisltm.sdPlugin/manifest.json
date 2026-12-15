@@ -1,0 +1,103 @@
+{
+	"$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
+	"Name": "NestrisLTM",
+	"Version": "0.1.0.0",
+	"Author": "Erwin Spitaler OE7SET",
+	"UUID": "at.retroverse.nestrisltm",
+	"Actions": [
+		{
+			"Name": "Herzen",
+			"UUID": "at.retroverse.nestrisltm.hearts",
+			"Icon": "imgs/actions/hearts",
+			"Tooltip": "Herzen eines Spielers. Kurz: 2 → 1 → 0 → 2, lang: rückgängig.",
+			"PropertyInspectorPath": "ui/hearts.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"SupportedInMultiActions": false,
+			"UserTitleEnabled": false,
+			"States": [
+				{
+					"Image": "imgs/actions/hearts-key",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"Name": "Nächste Runde",
+			"UUID": "at.retroverse.nestrisltm.nextround",
+			"Icon": "imgs/actions/next-round",
+			"Tooltip": "Startet die nächste Runde einer Szene.",
+			"PropertyInspectorPath": "ui/next-round.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"SupportedInMultiActions": false,
+			"UserTitleEnabled": false,
+			"States": [
+				{
+					"Image": "imgs/actions/next-round-key",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"Name": "Slot zurücksetzen",
+			"UUID": "at.retroverse.nestrisltm.resetslot",
+			"Icon": "imgs/actions/reset-slot",
+			"Tooltip": "Lässt einen Spieler in dieser Runde neu spielen.",
+			"PropertyInspectorPath": "ui/reset-slot.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"SupportedInMultiActions": false,
+			"UserTitleEnabled": false,
+			"States": [
+				{
+					"Image": "imgs/actions/reset-slot-key",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"Name": "Runden-Automatik",
+			"UUID": "at.retroverse.nestrisltm.roundmode",
+			"Icon": "imgs/actions/round-mode",
+			"Tooltip": "Nächste Runde per Taste oder von selbst.",
+			"PropertyInspectorPath": "ui/round-mode.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"SupportedInMultiActions": false,
+			"UserTitleEnabled": false,
+			"States": [
+				{
+					"Image": "imgs/actions/round-mode-key",
+					"ShowTitle": false
+				}
+			]
+		}
+	],
+	"Category": "NestrisLTM",
+	"CategoryIcon": "imgs/plugin/category-icon",
+	"CodePath": "bin/plugin.js",
+	"Description": "Steuert NestrisLTM, den Turnier-Manager des Retroverse-Tetris-Turniers: Herzen, Runden und Slots.",
+	"Icon": "imgs/plugin/marketplace",
+	"SDKVersion": 2,
+	"Software": {
+		"MinimumVersion": "6.5"
+	},
+	"OS": [
+		{
+			"Platform": "windows",
+			"MinimumVersion": "10"
+		},
+		{
+			"Platform": "mac",
+			"MinimumVersion": "12"
+		}
+	],
+	"Nodejs": {
+		"Version": "20"
+	}
+}

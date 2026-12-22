@@ -10,3 +10,4 @@ Third-party material:
   (license next to it: sdpi-components.LICENSE.md). Includes Lit,
   Copyright 2019 Google LLC, BSD-3-Clause.
 - @elgato/streamdeck, MIT License, bundled into bin/plugin.js.
+- obs-websocket-js, MIT License, bundled into bin/plugin.js.

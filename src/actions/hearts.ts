@@ -1,36 +1,46 @@
 import { action } from "@elgato/streamdeck";
 
 import { LtmError } from "../ltm/client";
-import type { Snapshot } from "../ltm/store";
-import { parseTarget } from "../ltm/targets";
+import { stationId, type StationSettings } from "../ltm/targets";
 import { heartsKey, type Overlay } from "../render/keys";
-import { type Key, LtmKeyAction } from "./ltm-key";
+import type { Key } from "./deck-key";
+import { LtmKeyAction } from "./ltm-key";
 
-export function slotOf(key: Key): { scene: string; slot: number } {
-	const target = parseTarget(key.target);
-	if (!target || target.index === null) throw new LtmError("Spieler?");
-	return { scene: target.scene, slot: target.index };
-}
-
-/** Hearts of one player. Short: 2 -> 1 -> 0 -> 2, long: undo the match's last change. */
+/** Hearts of the player at a station. Short: 2 -> 1 -> 0 -> 2, long: undo the match's last change. */
 @action({ UUID: "at.retroverse.nestrisltm.hearts" })
-export class HeartsAction extends LtmKeyAction {
+export class HeartsAction extends LtmKeyAction<StationSettings> {
 	protected override readonly longPress = true;
 
-	protected override image(snapshot: Snapshot, target: string | undefined, overlay: Overlay): string {
-		return heartsKey(snapshot, target, overlay);
+	protected override image(settings: StationSettings, overlay: Overlay): string {
+		return heartsKey(this.store.snapshot, settings, overlay);
 	}
 
-	protected override async short(key: Key): Promise<void> {
-		const { scene, slot } = slotOf(key);
-		await this.client.cycleLives(scene, slot);
+	/** Keys of version 0.1 were tied to a scene's slot: keep its station for good. */
+	protected override draw(key: Key<StationSettings>): void {
+		if (!key.settings.station && key.settings.target) {
+			const station = stationId(this.store.snapshot.state, key.settings);
+			if (station) {
+				key.settings = { station, color: key.settings.color };
+				void key.action.setSettings(key.settings);
+			}
+		}
+		super.draw(key);
+	}
+
+	protected override async short(key: Key<StationSettings>): Promise<void> {
+		await this.client.stationLives(this.station(key), "cycle");
 		await this.store.refresh();
 	}
 
-	protected override async long(key: Key): Promise<void> {
-		const { scene, slot } = slotOf(key);
-		await this.client.undoLives(scene, slot);
+	protected override async long(key: Key<StationSettings>): Promise<void> {
+		await this.client.stationLives(this.station(key), "undo");
 		this.flash(key, "zurück");
 		await this.store.refresh();
+	}
+
+	private station(key: Key<StationSettings>): string {
+		const id = stationId(this.current(), key.settings);
+		if (!id) throw new LtmError("Station?");
+		return id;
 	}
 }

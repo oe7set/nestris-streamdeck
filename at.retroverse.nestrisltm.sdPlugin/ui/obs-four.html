@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <title>OBS: 4 Spieler</title>
+    <meta charset="utf-8" />
+    <script src="sdpi-components.js"></script>
+</head>
+
+<body>
+    <sdpi-item label="OBS-Szene">
+        <sdpi-select setting="scene" datasource="obsscenes" placeholder="Bitte wählen" loading="Lade …" show-refresh="true"></sdpi-select>
+    </sdpi-item>
+    <sdpi-item label="Zeile 1">
+        <sdpi-select setting="station1" datasource="stations" placeholder="automatisch: 1. Station" loading="Lade …" show-refresh="true"></sdpi-select>
+    </sdpi-item>
+    <sdpi-item label="Farbe">
+        <sdpi-select setting="color1" default="dark">
+            <option value="dark">Dunkel</option>
+            <option value="blue">Blau</option>
+            <option value="yellow">Gelb</option>
+            <option value="red">Rot</option>
+            <option value="green">Grün</option>
+            <option value="orange">Orange</option>
+            <option value="purple">Lila</option>
+            <option value="gray">Grau</option>
+        </sdpi-select>
+    </sdpi-item>
+    <sdpi-item label="Zeile 2">
+        <sdpi-select setting="station2" datasource="stations" placeholder="automatisch: 2. Station" loading="Lade …" show-refresh="true"></sdpi-select>
+    </sdpi-item>
+    <sdpi-item label="Farbe">
+        <sdpi-select setting="color2" default="dark">
+            <option value="dark">Dunkel</option>
+            <option value="blue">Blau</option>
+            <option value="yellow">Gelb</option>
+            <option value="red">Rot</option>
+            <option value="green">Grün</option>
+            <option value="orange">Orange</option>
+            <option value="purple">Lila</option>
+            <option value="gray">Grau</option>
+        </sdpi-select>
+    </sdpi-item>
+    <sdpi-item label="Zeile 3">
+        <sdpi-select setting="station3" datasource="stations" placeholder="automatisch: 3. Station" loading="Lade …" show-refresh="true"></sdpi-select>
+    </sdpi-item>
+    <sdpi-item label="Farbe">
+        <sdpi-select setting="color3" default="dark">
+            <option value="dark">Dunkel</option>
+            <option value="blue">Blau</option>
+            <option value="yellow">Gelb</option>
+            <option value="red">Rot</option>
+            <option value="green">Grün</option>
+            <option value="orange">Orange</option>
+            <option value="purple">Lila</option>
+            <option value="gray">Grau</option>
+        </sdpi-select>
+    </sdpi-item>
+    <sdpi-item label="Zeile 4">
+        <sdpi-select setting="station4" datasource="stations" placeholder="automatisch: 4. Station" loading="Lade …" show-refresh="true"></sdpi-select>
+    </sdpi-item>
+    <sdpi-item label="Farbe">
+        <sdpi-select setting="color4" default="dark">
+            <option value="dark">Dunkel</option>
+            <option value="blue">Blau</option>
+            <option value="yellow">Gelb</option>
+            <option value="red">Rot</option>
+            <option value="green">Grün</option>
+            <option value="orange">Orange</option>
+            <option value="purple">Lila</option>
+            <option value="gray">Grau</option>
+        </sdpi-select>
+    </sdpi-item>
+    <sdpi-item label="OBS">
+        <span style="font-size: 12px; color: #aaa;">Einmal in OBS einschalten: Werkzeuge → WebSocket-Servereinstellungen → WebSocket-Server aktivieren. OBS muss auf diesem PC laufen. Danach die Liste mit ⟳ neu laden.</span>
+    </sdpi-item>
+    <hr style="border: 0; border-top: 1px solid #444; margin: 12px 0;" />
+    <sdpi-item label="NestrisLTM">
+        <sdpi-textfield setting="host" global placeholder="http://127.0.0.1:7990"></sdpi-textfield>
+    </sdpi-item>
+    <sdpi-item label="Token">
+        <sdpi-password setting="token" global></sdpi-password>
+    </sdpi-item>
+    <sdpi-item>
+        <span style="font-size: 12px; color: #aaa;">Adresse und Token gelten für alle NestrisLTM-Tasten. Token: NestrisLTM → Einstellungen → API-Tokens, Bereich „control“. Danach die Liste oben mit ⟳ neu laden.</span>
+    </sdpi-item>
+</body>
+
+</html>

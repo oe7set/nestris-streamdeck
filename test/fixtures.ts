@@ -1,8 +1,9 @@
-import type { ControlState, Scene, Slot } from "../src/ltm/types";
+import type { ControlState, Scene, Slot, Station } from "../src/ltm/types";
 
 export const slot = (n: number, over: Partial<Slot> = {}): Slot => ({
 	slot: n,
 	group: 0,
+	station_id: `station-${n + 1}`,
 	name: n === 0 ? "ANNA" : "BOB",
 	status: "waiting",
 	lives: { current: 2, max: 2 },
@@ -10,6 +11,17 @@ export const slot = (n: number, over: Partial<Slot> = {}): Slot => ({
 	player_id: n + 1,
 	...over,
 });
+
+export const station = (n: number, over: Partial<Station> = {}): Station => ({
+	id: `station-${n}`,
+	name: `Station ${n}`,
+	player: ["ANNA", "BOB", "CARA", null][n - 1] ?? null,
+	lives: n <= 2 ? { current: 2, max: 2 } : null,
+	match_result: null,
+	...over,
+});
+
+export const stations = (first: Partial<Station> = {}): Station[] => [station(1, first), station(2), station(3), station(4)];
 
 export const scene = (over: Partial<Scene> = {}): Scene => ({
 	slug: "buehne",
@@ -21,4 +33,7 @@ export const scene = (over: Partial<Scene> = {}): Scene => ({
 	...over,
 });
 
-export const state = (...scenes: Scene[]): ControlState => ({ next_round: "manual", seeded: true, scenes: scenes.length ? scenes : [scene()] });
+export const state = (...scenes: Scene[]): ControlState => ({ next_round: "manual", seeded: true, stations: stations(), scenes: scenes.length ? scenes : [scene()] });
+
+/** All texts of a key picture; names may be split into two lines. */
+export const words = (svg: string): string => [...svg.matchAll(/<text[^>]*>([^<]*)</g)].map((m) => m[1]).join(" ");

@@ -2,7 +2,7 @@ import http from "node:http";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
 
 import { FakeDeck } from "./deck";
-import { scene, slot, state } from "./fixtures";
+import { scene, slot, state, stations, words } from "./fixtures";
 
 // The built plugin between a fake Stream Deck and a fake NestrisLTM.
 const requests: string[] = [];
@@ -29,14 +29,15 @@ beforeAll(async () => {
 			if (line.endsWith("/lives/undo")) lives = 2;
 			if (line.endsWith("/rounds")) round++;
 			if (line.startsWith("PUT")) mode = JSON.parse(body).next_round;
-			const s = state(scene({ slots: [slot(0, { lives: { current: lives, max: 2 }, status }), slot(1)], groups: [{ group: 0, slots: [0, 1], round, complete: false }] }));
-			res.end(JSON.stringify({ ...s, next_round: mode }));
+			const s = state(scene({ slots: [slot(0, { status }), slot(1)], groups: [{ group: 0, slots: [0, 1], round, complete: false }] }));
+			res.end(JSON.stringify({ ...s, stations: stations({ lives: { current: lives, max: 2 } }), next_round: mode }));
 		});
 	});
 	await new Promise<void>((resolve) => ltm.listen(0, "127.0.0.1", resolve));
 	const { port } = ltm.address() as { port: number };
 	deck = await FakeDeck.start({ host: `127.0.0.1:${port}`, token: "geheim" });
 	deck.key("willAppear", "hearts", "H", "buehne#0");
+	deck.key("willAppear", "hearts", "H4", { station: "station-4", color: "blue" });
 	deck.key("willAppear", "nextround", "R", "buehne");
 	deck.key("willAppear", "resetslot", "S", "buehne#0");
 	deck.key("willAppear", "roundmode", "M");
@@ -56,7 +57,13 @@ it("shows and cycles the hearts, long press undoes", async () => {
 	await deck.press("hearts", "H", 750);
 	await until(() => expect(full("H")).toBe(2));
 	expect(requests.filter((r) => r.endsWith("cycle")).length).toBe(4);
-	expect(requests.at(-1)).toBe("POST /api/control/scenes/buehne/slots/0/lives/undo");
+	expect(requests.at(-1)).toBe("POST /api/control/stations/station-1/lives/undo");
+});
+
+it("moves a key of version 0.1 to the station of its slot", () => {
+	expect(deck.saved.get("H")).toEqual({ station: "station-1" });
+	expect(words(image("H4"))).toContain("Station 4");
+	expect(image("H4")).toContain("#1d4ed8");
 });
 
 it("follows changes made elsewhere", async () => {
@@ -88,13 +95,6 @@ it("resets a slot after a second press", async () => {
 it("switches the round mode", async () => {
 	await deck.press("roundmode", "M");
 	await until(() => expect(image("M")).toContain("AUTO"));
-});
-
-it("fills the list of the settings page", async () => {
-	const base = { action: "at.retroverse.nestrisltm.hearts", context: "H", device: "deck" };
-	deck.send({ event: "propertyInspectorDidAppear", ...base });
-	deck.send({ event: "sendToPlugin", ...base, payload: { event: "hearts" } });
-	await until(() => expect(deck.toInspector.at(-1)?.items[0]).toEqual({ label: "Bühne – links: ANNA", value: "buehne#0" }));
 });
 
 it("reports a wrong token and a lost server, then recovers", async () => {

@@ -9,6 +9,7 @@ const DEVICE = "deck";
 /** Plays the Stream Deck software: starts the built plugin and talks its protocol. */
 export class FakeDeck {
 	readonly images = new Map<string, string>();
+	readonly saved = new Map<string, any>();
 	readonly alerts: string[] = [];
 	readonly toInspector: any[] = [];
 	private socket!: WebSocket;
@@ -18,7 +19,7 @@ export class FakeDeck {
 		private readonly child: ChildProcess,
 	) {}
 
-	static async start(globalSettings: object): Promise<FakeDeck> {
+	static async start(globalSettings: object, env: NodeJS.ProcessEnv = {}): Promise<FakeDeck> {
 		const server = new WebSocketServer({ port: 0, host: "127.0.0.1" });
 		await new Promise((resolve) => server.once("listening", resolve));
 		const info = {
@@ -30,7 +31,7 @@ export class FakeDeck {
 		};
 		const port = (server.address() as { port: number }).port;
 		const args = ["bin/plugin.js", "-port", `${port}`, "-pluginUUID", "PLUGIN", "-registerEvent", "registerPlugin", "-info", JSON.stringify(info)];
-		const child = spawn(process.execPath, args, { cwd: PLUGIN, stdio: "inherit" });
+		const child = spawn(process.execPath, args, { cwd: PLUGIN, env: { ...process.env, ...env }, stdio: "inherit" });
 		const deck = new FakeDeck(server, child);
 		await new Promise<void>((resolve) => {
 			server.once("connection", (socket) => {
@@ -40,6 +41,7 @@ export class FakeDeck {
 					if (msg.event === "registerPlugin") resolve();
 					else if (msg.event === "getGlobalSettings") deck.globalSettings(globalSettings);
 					else if (msg.event === "setImage") deck.images.set(msg.context, decodeURIComponent(msg.payload.image.split(",").slice(1).join(",")));
+					else if (msg.event === "setSettings") deck.saved.set(msg.context, msg.payload);
 					else if (msg.event === "showAlert") deck.alerts.push(msg.context);
 					else if (msg.event === "sendToPropertyInspector") deck.toInspector.push(msg.payload);
 				});
@@ -54,8 +56,8 @@ export class FakeDeck {
 	globalSettings(settings: object): void {
 		this.send({ event: "didReceiveGlobalSettings", payload: { settings } });
 	}
-	key(event: string, action: string, context: string, target?: string): void {
-		const payload = { controller: "Keypad", coordinates: { column: 0, row: 0 }, isInMultiAction: false, settings: target ? { target } : {} };
+	key(event: string, action: string, context: string, settings: string | object = {}): void {
+		const payload = { controller: "Keypad", coordinates: { column: 0, row: 0 }, isInMultiAction: false, settings: typeof settings === "string" ? { target: settings } : settings };
 		this.send({ event, action: `at.retroverse.nestrisltm.${action}`, context, device: DEVICE, payload });
 	}
 	async press(action: string, context: string, ms = 30): Promise<void> {

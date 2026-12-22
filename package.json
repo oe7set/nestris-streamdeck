@@ -1,6 +1,6 @@
 {
 	"name": "nestris-streamdeck",
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"private": true,
 	"type": "module",
 	"license": "Apache-2.0",
@@ -13,7 +13,8 @@
 		"pack": "rollup -c && streamdeck pack at.retroverse.nestrisltm.sdPlugin --output dist --force"
 	},
 	"dependencies": {
-		"@elgato/streamdeck": "^1.4.1"
+		"@elgato/streamdeck": "^1.4.1",
+		"obs-websocket-js": "^5.0.8"
 	},
 	"devDependencies": {
 		"@elgato/cli": "^1.5.1",

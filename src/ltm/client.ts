@@ -29,16 +29,16 @@ export class LtmClient {
 	async state(): Promise<ControlState> {
 		// An older NestrisLTM does not know this route.
 		const data = (await this.request("GET", "/api/control/state", { notFound: "LTM zu alt" })) as ControlState;
-		if (!Array.isArray(data?.scenes)) throw new LtmError("LTM zu alt");
+		// 0.12 has the route, but no stations yet.
+		if (!Array.isArray(data?.scenes) || !Array.isArray(data.stations)) throw new LtmError("LTM zu alt");
 		return data;
 	}
 
-	async cycleLives(scene: string, slot: number): Promise<void> {
-		await this.request("POST", `${slotPath(scene, slot)}/lives/cycle`);
-	}
-
-	async undoLives(scene: string, slot: number): Promise<void> {
-		await this.request("POST", `${slotPath(scene, slot)}/lives/undo`, { badRequest: "kein Undo" });
+	async stationLives(station: string, action: "cycle" | "undo"): Promise<void> {
+		await this.request("POST", `/api/control/stations/${encodeURIComponent(station)}/lives/${action}`, {
+			notFound: "Station?",
+			badRequest: action === "undo" ? "kein Undo" : undefined,
+		});
 	}
 
 	async newRound(scene: string, group: number | null): Promise<void> {
@@ -86,7 +86,7 @@ export class LtmClient {
 			case 404:
 				throw new LtmError(opts.notFound ?? "Szene?");
 			case 409:
-				throw new LtmError("kein Match");
+				throw new LtmError(text.includes("no_player") ? "keine Karte" : "kein Match");
 			case 503:
 				throw new LtmError("Datenbank?");
 		}

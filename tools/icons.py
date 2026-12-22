@@ -50,6 +50,41 @@ AUTO = """
 .#.....#.
 ..#####..
 """.split()
+ONE = """
+...###...
+..#####..
+..#####..
+...###...
+.#######.
+#########
+#########
+""".split()
+TWO = """
+.##.....##.
+####...####
+.##.....##.
+####...####
+####...####
+""".split()
+FOUR = """
+####.####
+####.####
+####.####
+.........
+####.####
+####.####
+####.####
+""".split()
+SCENE = """
+##########
+#........#
+#..##....#
+#..####..#
+#..####..#
+#..##....#
+#........#
+##########
+""".split()
 COLOR = {"O": "#5c0b18", "R": "#e8203a", "W": "#ffe8ea", "#": "#f1f5f9"}
 
 
@@ -76,7 +111,8 @@ def save(name: str, shape: list[str], size: int, fill: float, mono: bool) -> Non
         draw(shape, size * factor, fill, mono).save(path)
 
 
-ACTIONS = {"hearts": HEART, "next-round": NEXT, "reset-slot": RESET, "round-mode": AUTO}
+ACTIONS = {"hearts": HEART, "next-round": NEXT, "reset-slot": RESET, "round-mode": AUTO,
+           "obs-player": ONE, "obs-duel": TWO, "obs-four": FOUR, "obs-scene": SCENE}
 for action, shape in ACTIONS.items():
     save(f"actions/{action}", shape, 20, 1.0, mono=True)
     save(f"actions/{action}-key", shape, 72, 0.7, mono=False)

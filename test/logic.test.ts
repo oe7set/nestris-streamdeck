@@ -96,14 +96,19 @@ describe("LtmClient", () => {
 		await expect(client.state()).rejects.toMatchObject({ text });
 	});
 	it("other problems", async () => {
+		answer(200, '{"scenes": []}'); // 0.12
+		await expect(client.state()).rejects.toMatchObject({ text: "LTM zu alt" });
 		answer(200, "<html>");
 		await expect(client.state()).rejects.toMatchObject({ text: "LTM zu alt" });
 		answer(409);
-		await expect(client.cycleLives("a", 0)).rejects.toMatchObject({ text: "kein Match" });
+		await expect(client.stationLives("a", "cycle")).rejects.toMatchObject({ text: "kein Match" });
+		answer(409, '{"detail":{"code":"no_player"}}');
+		await expect(client.stationLives("a", "cycle")).rejects.toMatchObject({ text: "keine Karte" });
 		answer(404);
-		await expect(client.cycleLives("a", 0)).rejects.toMatchObject({ text: "Szene?" });
+		await expect(client.stationLives("a", "cycle")).rejects.toMatchObject({ text: "Station?" });
+		await expect(client.resetSlot("a", 0)).rejects.toMatchObject({ text: "Szene?" });
 		answer(400);
-		await expect(client.undoLives("a", 0)).rejects.toMatchObject({ text: "kein Undo" });
+		await expect(client.stationLives("a", "undo")).rejects.toMatchObject({ text: "kein Undo" });
 		vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("fetch failed")));
 		await expect(client.state()).rejects.toMatchObject({ text: "offline" });
 		await expect(new LtmClient(() => ({})).state()).rejects.toMatchObject({ text: "Token?" });

@@ -1,7 +1,8 @@
 import type { Snapshot } from "../ltm/store";
-import { findScene, parseTarget } from "../ltm/targets";
+import { findScene, findStation, parseTarget, stationId, stationName, type StationSettings } from "../ltm/targets";
 import type { ControlState, Group, Scene, Slot } from "../ltm/types";
-import { banner, COLORS, heart, HEART_H, HEART_W, key, text } from "./svg";
+import { type Theme, theme } from "./colors";
+import { banner, COLORS, heart, HEART_H, HEART_W, key, label, text } from "./svg";
 
 /** What a key shows besides the server's state. */
 export type Overlay = { confirm?: boolean; flash?: string | null };
@@ -12,7 +13,7 @@ const problem = (message: string): string => text("!", 66, 54, COLORS.red) + tex
  * Frame of every key: problems first. With a known state a lost connection
  * darkens the last picture instead of hiding it.
  */
-function frame(snapshot: Snapshot, overlay: Overlay, draw: (state: ControlState) => string): string {
+function frame(snapshot: Snapshot, overlay: Overlay, draw: (state: ControlState) => string, on: Theme = theme(undefined)): string {
 	if (!snapshot.state) return key(snapshot.error ? problem(snapshot.error) : text("…", 84, 48, COLORS.muted));
 	let body = draw(snapshot.state);
 	if (snapshot.error) {
@@ -20,7 +21,7 @@ function frame(snapshot: Snapshot, overlay: Overlay, draw: (state: ControlState)
 	} else if (overlay.flash) {
 		body += banner(overlay.flash, COLORS.notice);
 	}
-	return key(body);
+	return key(body, on.background);
 }
 
 function withSlot(state: ControlState, target: string | undefined, draw: (scene: Scene, slot: Slot) => string): string {
@@ -32,8 +33,8 @@ function withSlot(state: ControlState, target: string | undefined, draw: (scene:
 }
 
 /** 1-3 hearts in a row, 4 as 2 x 2, from 5 on one heart with a number. */
-function hearts(current: number, max: number): string {
-	if (max > 4) return heart(39, 44, 6, current > 0) + text(`${current}/${max}`, 84, 28, "#ffffff");
+function hearts(current: number, max: number, on: Theme): string {
+	if (max > 4) return heart(39, 44, 6, current > 0, on) + text(`${current}/${max}`, 84, 28, "#ffffff");
 	const columns = max === 4 ? 2 : max;
 	const px = max <= 2 ? 6 : max === 3 ? 4 : 3;
 	const gap = max === 3 ? 4 : 6;
@@ -44,22 +45,30 @@ function hearts(current: number, max: number): string {
 	for (let i = 0; i < max; i++) {
 		const x = left + (i % columns) * (HEART_W * px + gap);
 		const y = top + Math.floor(i / columns) * (HEART_H * px + gap);
-		out += heart(x, y, px, i < current);
+		out += heart(x, y, px, i < current, on);
 	}
 	return out;
 }
 
-export function heartsKey(snapshot: Snapshot, target: string | undefined, overlay: Overlay = {}): string {
-	return frame(snapshot, overlay, (state) =>
-		withSlot(state, target, (scene, slot) => {
-			const name = text(slot.name ?? "–", 32, 28);
-			if (scene.qualifying) return name + text("QUALI", 92, 32, COLORS.muted);
-			if (!slot.lives) return name + text("kein Match", 92, 24, COLORS.muted);
-			const body = name + hearts(slot.lives.current ?? 0, slot.lives.max);
-			if (slot.match_result === "won") return body + banner("SIEG", COLORS.gold, "#000000");
-			if (slot.match_result === "lost") return body + banner("RAUS", COLORS.red);
+/** Hearts of the player at a station; without a card just the station. */
+export function heartsKey(snapshot: Snapshot, settings: StationSettings, overlay: Overlay = {}): string {
+	const on = theme(settings.color);
+	return frame(
+		snapshot,
+		overlay,
+		(state) => {
+			const id = stationId(state, settings);
+			if (!id) return problem("Station?");
+			const station = findStation(state, id);
+			if (!station?.player) return label(stationName(state, id), 72, 34, on.text);
+			const name = text(station.player, 32, 28, on.text);
+			if (!station.lives) return name + text(state.seeded ? "kein Match" : "QUALI", 90, 26, on.muted);
+			const body = name + hearts(station.lives.current ?? 0, station.lives.max, on);
+			if (station.match_result === "won") return body + banner("SIEG", COLORS.gold, "#000000");
+			if (station.match_result === "lost") return body + banner("RAUS", COLORS.red);
 			return body;
-		}),
+		},
+		on,
 	);
 }
 

@@ -1,7 +1,7 @@
 # CLAUDE.md
 
-Stream Deck plugin for NestrisLTM (`../nestris-ltm`): hearts, next round, slot
-reset, round mode. TypeScript, `@elgato/streamdeck` 1.x, Node 20 (the Stream
+Stream Deck plugin for NestrisLTM (`../nestris-ltm`): hearts per station, OBS
+scene keys with player names, next round, slot reset, round mode. TypeScript, `@elgato/streamdeck` 1.x, Node 20 (the Stream
 Deck software's own). User guide: README.md (German).
 
 ## Commands
@@ -23,12 +23,18 @@ own command and makes an npm tarball).
 ## Structure
 
 - `src/ltm/`: `client.ts` (HTTP, problems as short key texts), `store.ts` (one
-  poll per second for all keys), `targets.ts` (settings value `<scene>#<slot>`).
+  poll per second for all keys), `targets.ts` (stations; round keys store `<scene>#<slot>`).
+- `src/obs/`: WebSocket server built into OBS on the same PC. Port and password
+  come from OBS' own settings file (`NESTRIS_OBS_WEBSOCKET_CONFIG` overrides it
+  in tests). Always import `obs-websocket-js/json`: the plain import is msgpack
+  in Node. Its calls never time out by themselves, hence `answered()`.
+  `../obs-nestrisltm` is a separate thing and not needed here.
 - `src/render/`: pure functions state -> 144 x 144 SVG. The Stream Deck draws
   with Qt SVG: plain shapes only, no `textLength`, filters or CSS.
 - `src/press.ts`: short/long press, "Sicher?".
-- `src/actions/ltm-key.ts`: common part of all keys; one small class per action.
-- `test/deck.ts`: plays the Stream Deck software over its WebSocket protocol.
+- `src/actions/deck-key.ts`: common part of all keys; `ltm-key.ts` and `obs-keys.ts`
+  build on it, one small class per action.
+- `test/deck.ts`: plays the Stream Deck software over its WebSocket protocol; `test/obs.ts` plays OBS.
 
 ## Conventions
 
